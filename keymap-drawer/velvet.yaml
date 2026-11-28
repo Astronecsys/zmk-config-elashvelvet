@@ -78,7 +78,7 @@ layers:
   - {t: '$$mdi:bluetooth-connect$$', h: '$$mdi:arrow-left$$'}
   - '&mkp MCLK'
   - Ctl+Sft+$$mdi:keyboard-tab$$
-  - '&mmv MOVE_UP'
+  - $$mdi:arrow-up$$
   - Ctl+$$mdi:keyboard-tab$$
   - '&msc SCRL_UP'
   - '&mkp RCLK'
@@ -90,9 +90,9 @@ layers:
   - $$mdi:bluetooth-off$$
   - {t: '$$mdi:bluetooth-connect$$', h: '$$mdi:arrow-right$$'}
   - '&mkp RCLK'
-  - '&mmv MOVE_LEFT'
-  - '&mmv MOVE_DOWN'
-  - '&mmv MOVE_RIGHT'
+  - $$mdi:arrow-left$$
+  - $$mdi:arrow-down$$
+  - $$mdi:arrow-right$$
   - '&msc SCRL_DOWN'
   - '&mkp MCLK'
   - '&msc SCRL_DOWN'
