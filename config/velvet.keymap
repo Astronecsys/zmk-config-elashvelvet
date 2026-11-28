@@ -1,171 +1,116 @@
-#define BASE 0
-#define LOWER 1
-#define MOUSE_KEYS 2
-#define MOUSE_TP 3
-#define MOUSE_TP_SET 4
+/*
+ * Velvet 61 键（右手 PMW3610 轨迹球）—— 由 Sofle 配置迁移
+ * 来源: Astronecsys/zmk-sofle-dongle  config/eyelash_sofle.keymap
+ *
+ * 键位对应（0-based 位置号，见 config/velvet.json）:
+ *   顶行 0-11          = ` 0 1 2 3 4 | 5 6 7 8 9 ⌫（没有中间键）
+ *   中间 3 键 18/31/44 = 鼠标右键 / 中键 / 左键（配合右手轨迹球）
+ *   左拇指 51-55       = LGUI LALT LCTRL MO1 SPACE
+ *   右拇指 56-60       = ENTER MO2 RCTRL RALT RGUI
+ *
+ * Sofle 上不迁移的两个位置:
+ *   - 旋钮按下（原 INSERT，Sofle 位置 52）
+ *   - 摇杆按下（原第二个 ENTER，Sofle 位置 58）
+ * Velvet 没有摇杆，指点设备改为右手轨迹球；中间 3 键承担鼠标按键。
+ */
 
-#include <zephyr/dt-bindings/input/input-event-codes.h>
+#define ZMK_POINTING_DEFAULT_MOVE_VAL 1200  // 600
+#define ZMK_POINTING_DEFAULT_SCRL_VAL 35    // 10
+
 #include <input/processors.dtsi>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <behaviors.dtsi>
 #include <behaviors/runtime-sensor-rotate.dtsi>
 #include <behaviors/runtime_macro.dtsi>
-#include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/pointing.h>
+
+/ {
+    zip_scroll_scaler: zip_scroll_scaler {
+        compatible = "zmk,input-processor-scaler";
+        #input-processor-cells = <2>;
+        type = <INPUT_EV_REL>;
+        codes = <INPUT_REL_WHEEL INPUT_REL_HWHEEL>;
+        track-remainders;
+    };
+};
 
 &mmv_input_listener { input-processors = <&zip_xy_scaler 2 1>; };
 
 &msc_input_listener { input-processors = <&zip_scroll_scaler 2 1>; };
 
 &msc {
-    acceleration-exponent = <1>;      // 0
-    time-to-max-speed-ms = <100>;       // 300
+    acceleration-exponent = <0>;      // 0
+    time-to-max-speed-ms = <0>;       // 300
     delay-ms = <0>;                   // 0
 };
 
 &mmv {
-    time-to-max-speed-ms = <500>;
+    time-to-max-speed-ms = <400>;
     acceleration-exponent = <1>;
-    trigger-period-ms = <16>;
 };
 
+&soft_off { hold-time-ms = <2000>; };
+
 / {
-    scroll_encoder: scroll_encoder {
-        compatible = "zmk,behavior-sensor-rotate";
-        #sensor-binding-cells = <0>;
-        bindings = <&msc SCRL_UP>, <&msc SCRL_DOWN>;
-
-        tap-ms = <100>;
-    };
-
-    behaviors {
-        ltq: ltq {
-            compatible = "zmk,behavior-hold-tap";
-            label = "LTQ";
-            bindings = <&mo>, <&kp>;
-
-            #binding-cells = <2>;
-            tapping-term-ms = <200>;
-            quick-tap-ms = <180>;
-        };
-
-        rsr_vol: rsr_vol {
-            compatible = "zmk,behavior-runtime-sensor-rotate";
-            #sensor-binding-cells = <0>;
-            tap-ms = <5>;
-            cw-binding = <&kp C_VOL_UP>;
-            ccw-binding = <&kp C_VOL_DN>;
-        };
-    };
-
     combos {
         compatible = "zmk,combos";
 
+        /* 软关机：Q + S + Z 长按 2 秒（Sofle 上的位置 14/28/40） */
+        softoff {
+            bindings = <&soft_off>;
+            key-positions = <13 27 39>;
+        };
+
+        /* 刷机：ESC + 退格（原厂 Bootloader 组合键） */
         flash {
             bindings = <&bootloader>;
-            key-positions = <0 11>;
+            key-positions = <25 11>;
         };
     };
 
     keymap {
         compatible = "zmk,keymap";
 
-        BASE {
+        layer_0 {
+            label = "Nexys";
             bindings = <
-&kp ESC    &kp N1     &kp N2    &kp N3        &kp N4  &kp N5                &kp NUMBER_6  &kp N7  &kp N8      &kp N9      &kp N0     &kp BACKSPACE
-&kp TAB    &kp Q      &kp W     &kp E         &kp R   &kp T      &mkp RCLK  &kp Y         &kp U   &kp I       &kp O       &kp P      &kp BSLH
-&kp CAPS   &kp A      &kp S     &kp D         &kp F   &kp G      &mkp MCLK  &kp H         &kp J   &kp K       &kp L       &kp SEMI   &kp APOS
-&kp LSHFT  &kp Z      &kp X     &kp C         &kp V   &kp B      &mkp LCLK  &kp N         &kp M   &kp COMMA   &kp PERIOD  &kp SLASH  &kp ENTER
-           &kp LCTRL  &kp LGUI  &kp LEFT_ALT  &mo 1   &kp SPACE             &kp SPACE     &mo 2   &kp DELETE  &kp MINUS   &kp EQUAL
+&kp GRAVE   &kp N0   &kp N1   &kp N2   &kp N3   &kp N4        &kp N5        &kp N6   &kp N7     &kp N8    &kp N9     &kp BACKSPACE
+&kp TAB     &kp Q    &kp W    &kp E    &kp R    &kp T         &mkp RCLK     &kp Y    &kp U      &kp I     &kp O      &kp P      &kp BACKSLASH
+&kp ESCAPE  &kp A    &kp S    &kp D    &kp F    &kp G         &mkp MCLK     &kp H    &kp J      &kp K     &kp L      &kp SEMI   &kp DOUBLE_QUOTES
+&kp LSHIFT  &kp Z    &kp X    &kp C    &kp V    &kp B         &mkp LCLK     &kp N    &kp M      &kp COMMA &kp DOT    &kp QUESTION &kp SINGLE_QUOTE
+&kp LGUI    &kp LALT &kp LCTRL &mo 1   &kp SPACE                   &kp ENTER     &mo 2    &kp RCTRL  &kp RALT  &kp RGUI
             >;
 
-            label = "BASE";
-            sensor-bindings = <&rsr_vol &rsr_trans>;
+            sensor-bindings = <&inc_dec_kp DELETE BACKSPACE>;
         };
 
         layer_1 {
+            label = "Neural";
             bindings = <
-&kp GRAVE  &kp F1  &kp F2                &kp F3               &kp F4           &kp F5          &kp F6  &kp F7            &kp F8             &kp F9          &kp F10          &kp F11
-&kp F11    &trans  &kp C_PLAY_PAUSE      &kp C_VOL_DN         &kp C_VOLUME_UP  &trans  &trans  &trans  &kp LEFT_BRACKET  &kp RIGHT_BRACKET  &kp LEFT_BRACE  &kp RIGHT_BRACE  &kp PIPE
-&kp F12    &trans  &kp C_AL_MY_COMPUTER  &kp C_AL_CALCULATOR  &trans           &trans  &trans  &trans  &kp PAGE_UP       &kp PAGE_DOWN      &kp HOME        &kp END          &kp INSERT
-&trans     &trans  &trans                &trans               &trans           &trans  &trans  &trans  &trans            &trans             &trans          &trans           &trans
-           &trans  &trans                &trans               &trans           &trans          &trans  &trans            &trans             &trans          &trans
+&kp F11     &kp F12   &kp F1           &kp F2          &kp F3           &kp F4          &kp F5          &kp F6          &kp F7          &kp F8    &kp F9           &kp F10
+&bt BT_PRV  &mkp MCLK &kp LC(LS(TAB))  &mmv MOVE_UP    &kp LC(TAB)      &msc SCRL_UP    &mkp RCLK       &msc SCRL_UP    &kp HOME        &kp UP    &kp END          &kp PG_UP &bt BT_CLR
+&bt BT_NXT  &mkp RCLK &mmv MOVE_LEFT   &mmv MOVE_DOWN  &mmv MOVE_RIGHT  &msc SCRL_DOWN  &mkp MCLK       &msc SCRL_DOWN  &kp LEFT        &kp DOWN  &kp RIGHT        &kp PAGE_DOWN &out OUT_BLE
+&none       &mkp LCLK &kp LS(DELETE)   &kp LC(INSERT)  &kp LS(INSERT)   &kp LC(W)       &mkp LCLK       &mkp RCLK       &msc SCRL_LEFT  &trans    &msc SCRL_RIGHT  &trans    &out OUT_USB
+&trans      &trans    &trans           &trans          &trans                        &trans          &trans          &trans          &trans    &trans
             >;
 
-            sensor-bindings = <&rsr_vol &rsr_trans>;
+            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
         };
 
         layer_2 {
+            label = "Symbol";
             bindings = <
-&kp TILDE  &kp F1  &kp F2  &kp F3  &kp F4  &kp F5          &trans        &trans        &trans        &trans        &trans          &kp F12
-&trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans        &trans        &kp UP_ARROW  &trans        &trans          &trans
-&trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans        &kp LEFT      &kp DOWN      &kp RIGHT     &out OUT_USB    &out OUT_BLE
-&trans     &trans  &trans  &trans  &trans  &trans  &trans  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4    &trans
-           &trans  &trans  &trans  &trans  &trans          &trans        &trans        &trans        &bt BT_CLR    &bt BT_CLR_ALL
+&kp B       &kp N0    &kp N1    &kp N2    &kp N3         &kp U          &kp PERCENT  &kp AT_SIGN   &kp LEFT_BRACKET  &kp RIGHT_BRACKET     &kp HASH        &kp TILDE
+&kp X       &kp N4    &kp N5    &kp N6    &kp N7         &kp MINUS      &mkp RCLK    &kp UNDERSCORE  &kp PLUS        &kp LEFT_BRACE      &kp RIGHT_BRACE       &kp CARET       &kp DOLLAR
+&kp L       &kp N8    &kp N9    &kp A     &kp B          &kp DOT        &mkp MCLK    &kp MINUS     &kp EQUAL       &kp LEFT_PARENTHESIS &kp RIGHT_PARENTHESIS &kp COLON       &kp AMPERSAND
+&kp F       &kp C     &kp D     &kp E     &kp F          &kp COMMA      &mkp LCLK    &kp SLASH     &kp ASTERISK    &kp LESS_THAN       &kp GREATER_THAN      &kp EXCLAMATION &kp PIPE
+&trans      &trans    &trans    &trans    &trans                       &trans        &trans        &trans          &trans                &trans
             >;
 
-            sensor-bindings = <&rsr_vol &rsr_trans>;
-        };
-
-        layer_3 {
-            bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans          &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-        &trans  &trans  &trans  &trans  &trans          &trans  &trans  &trans  &trans  &trans
-            >;
-
-            sensor-bindings = <&rsr_vol &rsr_trans>;
-        };
-
-        layer_4 {
-            bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans          &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-        &trans  &trans  &trans  &trans  &trans          &trans  &trans  &trans  &trans  &trans
-            >;
-
-            sensor-bindings = <&rsr_vol &rsr_trans>;
-        };
-
-        layer_5 {
-            bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans          &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-        &trans  &trans  &trans  &trans  &trans          &trans  &trans  &trans  &trans  &trans
-            >;
-
-            sensor-bindings = <&rsr_vol &rsr_trans>;
-        };
-
-        layer_6 {
-            bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans          &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-        &trans  &trans  &trans  &trans  &trans          &trans  &trans  &trans  &trans  &trans
-            >;
-
-            sensor-bindings = <&rsr_vol &rsr_trans>;
-        };
-
-        layer_7 {
-            bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans           &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &mt A B  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans   &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans   &trans  &trans  &trans  &trans  &trans  &trans  &trans
-        &trans  &trans  &trans  &trans  &trans           &trans  &trans  &trans  &trans  &trans
-            >;
-
-            sensor-bindings = <&rsr_vol &rsr_trans>;
+            sensor-bindings = <&inc_dec_kp LC(LS(Z)) LC(Z)>;
         };
     };
 };
