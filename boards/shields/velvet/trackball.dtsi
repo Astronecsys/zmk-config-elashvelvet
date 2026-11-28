@@ -51,7 +51,8 @@
         input-processors = <&mouse_runtime_input_processor>;
 
         scroller {
-            layers = <5>;
+            /* 按住 Symbol 层（layer_2）时，轨迹球变成滚动。layer 号是 ZMK 层索引（0 起算）。 */
+            layers = <2>;
             input-processors =
                 <&zip_xy_to_scroll_mapper &scroll_runtime_input_processor>,
                 <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>;
