@@ -15,12 +15,13 @@
  *
  * 层划分:
  *   layer_0 Nexys  = 基础层
- *   layer_1 Neural = 方向键层（F 区 / 蓝牙 / HOME END PGUP PGDN / 方向键 / 编辑快捷键）
+ *   layer_1 Neural = 方向键 + 鼠标键层（F 区 / 蓝牙 / HOME END PGUP PGDN / 方向键 /
+ *                    编辑快捷键 / 左手小指列的鼠标左右中键 / &msc 滚动）
  *   layer_2 Symbol = 符号层；按住这一层时轨迹球变成滚动
  *                    （见 boards/shields/velvet/trackball.dtsi 的 scroller.layers）
  *
- * 旧键盘那套用按键模拟鼠标移动/滚动（&mmv / &msc）的键没有迁移，改用轨迹球本身。
- * 下面仍保留 mmv/msc 的参数，方便以后想把它们加到别的层时不用重新调。
+ * 轨迹球负责主要指点；旧键盘那套按键版鼠标移动/滚动（&mmv / &msc）保留在 Neural 层，
+ * 想要一边推球一边用小指点击也可以用它们。
  */
 
 #define ZMK_POINTING_DEFAULT_MOVE_VAL 1200  // 600
@@ -100,9 +101,9 @@
             label = "Neural";
             bindings = <
 &kp F11     &kp F12   &kp F1           &kp F2          &kp F3           &kp F4          &kp F5          &kp F6          &kp F7          &kp F8    &kp F9           &kp F10
-&bt BT_PRV  &trans    &kp LC(LS(TAB))  &trans          &kp LC(TAB)      &trans          &mkp RCLK       &trans          &kp HOME        &kp UP    &kp END          &kp PG_UP &bt BT_CLR
-&bt BT_NXT  &trans    &trans           &trans          &trans           &trans          &mkp MCLK       &trans          &kp LEFT        &kp DOWN  &kp RIGHT        &kp PAGE_DOWN &out OUT_BLE
-&none       &trans    &kp LS(DELETE)   &kp LC(INSERT)  &kp LS(INSERT)   &kp LC(W)       &mkp LCLK       &mkp RCLK       &trans          &trans    &trans           &trans    &out OUT_USB
+&bt BT_PRV  &mkp MCLK &kp LC(LS(TAB))  &mmv MOVE_UP    &kp LC(TAB)      &msc SCRL_UP    &mkp RCLK       &msc SCRL_UP    &kp HOME        &kp UP    &kp END          &kp PG_UP &bt BT_CLR
+&bt BT_NXT  &mkp RCLK &mmv MOVE_LEFT   &mmv MOVE_DOWN  &mmv MOVE_RIGHT  &msc SCRL_DOWN  &mkp MCLK       &msc SCRL_DOWN  &kp LEFT        &kp DOWN  &kp RIGHT        &kp PAGE_DOWN &out OUT_BLE
+&none       &mkp LCLK &kp LS(DELETE)   &kp LC(INSERT)  &kp LS(INSERT)   &kp LC(W)       &mkp LCLK       &mkp RCLK       &msc SCRL_LEFT  &trans    &msc SCRL_RIGHT  &trans    &out OUT_USB
 &trans      &trans    &trans           &trans          &trans                        &trans          &trans          &trans          &trans    &trans
             >;
 
